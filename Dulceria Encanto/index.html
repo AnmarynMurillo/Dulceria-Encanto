@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Pastelería Dulce Encanto</title>
+  <link rel="stylesheet" href="styles/globals.css">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@700;800&family=Quicksand:wght@400;700&family=Nunito:wght@600&display=swap" rel="stylesheet">
+</head>
+<body>
+  <header class="site-header">
+    <div class="brand">
+      <h1>Dulce Encanto 🍰</h1>
+      <nav class="nav">
+        <a href="#inicio">Inicio</a>
+        <a href="#productos">Productos</a>
+        <a href="#nosotros">Nosotros</a>
+        <a href="#contacto">Contacto</a>
+      </nav>
+    </div>
+
+    <div class="actions">
+      <button id="themeToggle" class="icon-btn" aria-label="alternar tema">
+        <svg id="iconTheme" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+
+      <button id="cartBtn" class="cart-btn" aria-label="ver carrito">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M6 6h15l-1.5 9h-12z" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span id="cartCount" class="badge">0</span>
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <section id="inicio" class="hero">
+      <div class="hero-content">
+        <h2>Amor en cada bocado 💖</h2>
+        <p>Descubre nuestros pasteles, cupcakes, panes y postres irresistibles. Hechos con amor y creatividad.</p>
+        <a href="#productos" class="cta">Ver nuestros pasteles 🍰</a>
+      </div>
+    </section>
+
+    <section class="controls">
+      <div class="search">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="11" cy="11" r="7" stroke-width="1.4"/><path d="M21 21l-4.35-4.35" stroke-width="1.4" stroke-linecap="round"/></svg>
+        <input id="searchInput" type="search" placeholder="Buscar producto..." />
+      </div>
+
+      <select id="filterSelect" class="filter">
+        <option value="Todos">Todos</option>
+        <option value="Pasteles">Pasteles</option>
+        <option value="Cupcakes">Cupcakes</option>
+        <option value="Galletas">Galletas</option>
+        <option value="Pan">Pan</option>
+        <option value="Postres">Postres</option>
+      </select>
+    </section>
+
+    <section id="productos" class="products-grid" aria-live="polite"></section>
+
+    <section id="nosotros" class="about">
+      <h3>Nosotros</h3>
+      <p>Somos una pastelería artesanal dedicada a crear momentos dulces. Amor por la calidad y el detalle.</p>
+    </section>
+  </main>
+
+  <footer id="contacto" class="site-footer">
+    <div class="footer-links">
+      <a href="#inicio">Inicio</a>
+      <a href="#productos">Productos</a>
+      <a href="#nosotros">Nosotros</a>
+      <a href="#contacto">Contacto</a>
+    </div>
+    <p>© 2025 Dulce Encanto. Todos los derechos reservados.</p>
+  </footer>
+
+  <script>
+    const productos = [
+      { id: 1, nombre: 'Pastel de Fresas', categoria: 'Pasteles', img: 'https://source.unsplash.com/800x600/?strawberry-cake', precio: '25.00' },
+      { id: 2, nombre: 'Cupcake de Vainilla', categoria: 'Cupcakes', img: 'https://source.unsplash.com/800x600/?cupcake', precio: '3.50' },
+      { id: 3, nombre: 'Galletas Decoradas', categoria: 'Galletas', img: 'https://source.unsplash.com/800x600/?cookies', precio: '8.00' },
+      { id: 4, nombre: 'Pan Artesanal', categoria: 'Pan', img: 'https://source.unsplash.com/800x600/?bread', precio: '5.00' },
+      { id: 5, nombre: 'Postre Frío de Chocolate', categoria: 'Postres', img: 'https://source.unsplash.com/800x600/?dessert', precio: '6.50' },
+      { id: 6, nombre: 'Cupcake de Fresa', categoria: 'Cupcakes', img: 'https://source.unsplash.com/800x600/?strawberry-cupcake', precio: '3.75' }
+    ];
+
+    const productsEl = document.getElementById('productos');
+    const searchInput = document.getElementById('searchInput');
+    const filterSelect = document.getElementById('filterSelect');
+    const cartCountEl = document.getElementById('cartCount');
+    const themeToggle = document.getElementById('themeToggle');
+    const body = document.body;
+
+    let cartCount = 0;
+
+    function renderProducts(term = '', category = 'Todos') {
+      const q = term.trim().toLowerCase();
+      const filtered = productos.filter(p =>
+        (category === 'Todos' || p.categoria === category) &&
+        p.nombre.toLowerCase().includes(q)
+      );
+
+      productsEl.innerHTML = filtered.map(p => `
+        <article class="card" data-id="${p.id}">
+          <img loading="lazy" src="${p.img}" alt="${p.nombre}">
+          <div class="card-body">
+            <h4 class="card-title">${p.nombre}</h4>
+            <p class="card-cat">${p.categoria}</p>
+            <div class="card-foot">
+              <span class="price">$${p.precio}</span>
+              <button class="add-btn" data-id="${p.id}">Agregar al pedido</button>
+            </div>
+          </div>
+        </article>
+      `).join('');
+
+      document.querySelectorAll('.add-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          cartCount++;
+          cartCountEl.textContent = cartCount;
+          btn.textContent = 'Agregado ✓';
+          btn.disabled = true;
+          setTimeout(() => { btn.textContent = 'Agregar al pedido'; btn.disabled = false; }, 800);
+        });
+      });
+    }
+
+    searchInput.addEventListener('input', () => renderProducts(searchInput.value, filterSelect.value));
+    filterSelect.addEventListener('change', () => renderProducts(searchInput.value, filterSelect.value));
+
+    function applyTheme(dark) {
+      if (dark) body.classList.add('dark');
+      else body.classList.remove('dark');
+      localStorage.setItem('dulce-theme', dark ? 'dark' : 'light');
+      document.getElementById('iconTheme').innerHTML = dark
+        ? '<path d="M12 3v1"/><path d="M12 20v1"/><path d="M4.2 4.2l.7.7"/><path d="M19.1 19.1l.7.7"/><path d="M1 12h1"/><path d="M22 12h1"/><path d="M4.2 19.8l.7-.7"/><path d="M19.1 4.9l.7-.7"/><circle cx="12" cy="12" r="4" stroke-width="1.2" fill="none"/>'
+        : '<path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>';
+    }
+
+    themeToggle.addEventListener('click', () => {
+      const isDark = body.classList.toggle('dark');
+      applyTheme(isDark);
+    });
+
+    const saved = localStorage.getItem('dulce-theme');
+    applyTheme(saved === 'dark');
+    renderProducts();
+  </script>
+</body>
+</html>
